@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import ChatBox from "./ChatBox";
+
 
 function Instructions() {
   const { id } = useParams();
@@ -9,8 +11,8 @@ function Instructions() {
   const [servings, setServings] = useState(0);
   const [completedSteps, setCompletedSteps] = useState([]);
   const [showPopup, setShowPopup] = useState(false);
-
-  const fetchRecipeDetails = async (servingsValue) => {
+   const [showChat, setShowChat] = useState(false);
+  const fetchRecipeDetails = async (servingsValue) => {  
     try {
       let url = `http://127.0.0.1:5000/api/recipe/${id}`;
       if (servingsValue) {
@@ -223,18 +225,19 @@ function Instructions() {
               />
               <div className="d-flex justify-content-around">
                 <button
-                  className="btn"
-                  style={{
-                    backgroundColor: "#D2691E",
-                    color: "#fff",
-                    fontWeight: "bold",
-                    borderRadius: "10px",
-                    padding: "10px 20px",
-                  }}
-                  onClick={() => alert("We’ll connect doubts feature soon 😉")}
-                >
-                  Ask Any Doubts
-                </button>
+                                  className="btn"
+                                  style={{
+                                      backgroundColor: "#D2691E",
+                                      color: "#fff",
+                                      fontWeight: "bold",
+                                      borderRadius: "10px",
+                                      padding: "10px 20px",
+                                  }}
+                                  onClick={() => setShowPopup(false) || setShowChat(true)} // Close popup & open chat
+                              >
+                                  Ask Any Doubts
+                              </button>
+
                              <button
                                   className="btn"
                                   style={{
@@ -252,6 +255,7 @@ function Instructions() {
             </div>
           </div>
         )}
+         {showChat && <ChatBox onClose={() => setShowChat(false)} />}
       </div>
     </section>
   );

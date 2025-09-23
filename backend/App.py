@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 import requests
 from flask_cors import CORS
+import os
 
 app = Flask(__name__)
 CORS(app)
@@ -94,6 +95,40 @@ def get_recipe_details(recipe_id):
 
     return jsonify(recipe_details)
 
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # safer way (set in env variable)
+
+@app.route("/api/chat", methods=["POST"])
+def chat_with_ai():
+    data = request.json
+    user_message = data.get("message", "")
+
+    if not user_message:
+        return jsonify({"error": "No message provided"}), 400
+
+    headers = {
+        "Authorization": f"Bearer {OPENAI_API_KEY}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": "gpt-4o-mini",  # lightweight chat model
+        "messages": [
+            {"role": "system", "content": "You are a helpful cooking assistant. Answer recipe questions clearly."},
+            {"role": "user", "content": user_message},
+        ],
+    }
+
+    response = requests.post(
+        "https://api.openai.com/v1/chat/completions",
+        headers=headers,
+        json=payload,
+    )
+
+    if response.status_code != 200:
+        return jsonify({"error": "Failed to connect AI", "details": response.text}), 500
+
+    ai_reply = response.json()["choices"][0]["message"]["content"]
+
+    return jsonify({"reply": ai_reply})
 
 if __name__ == "__main__":
     app.run(debug=True)
